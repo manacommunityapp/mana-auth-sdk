@@ -1,12 +1,14 @@
 import { createContext, useContext, useMemo, type ReactNode } from "react";
-import type { PortalId } from "@mana/types";
-import { evaluatePortalAccess, type AccessDecision, type AccessSubject } from "./access";
+import type { PortalId } from "@manacommunityapp/types";
+import { evaluatePortalAccess, type AccessDecision, type AccessSubject, type PortalAccessRule } from "./access";
 
 const PortalAccessContext = createContext<AccessDecision | null>(null);
 
 export interface PortalAccessProviderProps {
   portal: PortalId;
   subject: AccessSubject | null | undefined;
+  /** Optional route or feature rule; omitted providers use the portal default. */
+  rule?: PortalAccessRule;
   children: ReactNode;
   /** Rendered while access is being verified (e.g. permissions not loaded yet). */
   fallback?: ReactNode;
@@ -23,16 +25,17 @@ export interface PortalAccessProviderProps {
 export function PortalAccessProvider({
   portal,
   subject,
+  rule,
   children,
   fallback = null,
   denied,
   onDecision,
 }: PortalAccessProviderProps) {
   const decision = useMemo(() => {
-    const result = evaluatePortalAccess(portal, subject);
+    const result = evaluatePortalAccess(portal, subject, rule);
     onDecision?.(result);
     return result;
-  }, [portal, subject, onDecision]);
+  }, [portal, subject, rule, onDecision]);
 
   if (!decision.allowed) {
     if (decision.reason === "not_ready" || decision.reason === "unauthenticated") {

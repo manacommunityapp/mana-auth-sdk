@@ -23,6 +23,7 @@ import {
   SECURITY_DESK_ROLES,
   VIEW_ADMIN,
   VIEW_ADMIN_DASHBOARD,
+  VIEW_MARKETPLACE,
   VIEW_COMMERCE_ANALYTICS,
   VIEW_COMMERCE_INVENTORY,
   VIEW_COMMERCE_ORDERS,
@@ -47,7 +48,7 @@ import {
   MANAGE_GATE,
   parseRoles,
   type PortalId,
-} from "@mana/types";
+} from "@manacommunityapp/types";
 
 /**
  * The identity snapshot used for portal access decisions. It is intentionally
@@ -71,6 +72,8 @@ export interface PortalAccessRule {
   allowAnyAuthenticated?: boolean;
   /** The user must have an active community/organisation context. */
   requireCommunity?: boolean;
+  /** Match legacy admin gates that grant platform admins without a community a global bypass. */
+  allowSuperAdminWithoutCommunity?: boolean;
   /** Passes when the user holds any of these roles. */
   anyRoles?: readonly string[];
   /** Passes when the user holds any of these permissions. */
@@ -136,6 +139,8 @@ export const PORTAL_ACCESS_RULES: Record<PortalId, PortalAccessRule> = {
   "community-admin": {
     portal: "community-admin",
     description: "Community administrators and estate/facility managers.",
+    requireCommunity: true,
+    allowSuperAdmin: false,
     anyRoles: COMMUNITY_ADMIN_ROLES,
     anyPermissions: [VIEW_ADMIN, VIEW_ADMIN_DASHBOARD, MANAGE_COMMUNITIES, MANAGE_ROLES],
     anyModules: ["ADMIN_HUB", "COMMUNITY_MGMT"],
@@ -210,6 +215,18 @@ export function getPortalAccessRule(portal: PortalId): PortalAccessRule {
   return PORTAL_ACCESS_RULES[portal];
 }
 
+/** Route-level resident marketplace check matching the legacy parent guard. */
+export const RESIDENT_MARKETPLACE_ACCESS_RULE: PortalAccessRule = {
+  portal: "resident",
+  description: "Residents with marketplace permission in a community where the Marketplace module is enabled.",
+  anyRoles: [ROLE_SUPER_ADMIN],
+  anyPermissions: [VIEW_MARKETPLACE],
+  anyModules: ["MARKETPLACE"],
+  // Keep the module check ahead of the platform-admin role, as the legacy route does.
+  allowSuperAdmin: false,
+  allowSuperAdminWithoutCommunity: true,
+};
+
 function deny(portal: PortalId, reason: AccessDenialReason, message: string): AccessDecision {
   return { allowed: false, portal, reason, message };
 }
@@ -239,7 +256,10 @@ export function evaluatePortalAccess(
 
   const roles = parseRoles(subject.role, subject.roles);
 
-  if (roles.includes(ROLE_SUPER_ADMIN) && rule.allowSuperAdmin !== false) {
+  if (
+    roles.includes(ROLE_SUPER_ADMIN)
+    && (rule.allowSuperAdmin !== false || (rule.allowSuperAdminWithoutCommunity && !subject.communityId))
+  ) {
     return { allowed: true, portal, matchedBy: "super_admin" };
   }
 

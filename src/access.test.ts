@@ -6,6 +6,7 @@ import {
   hasAnyPermission,
   hasPermission,
   PortalAccessDeniedError,
+  RESIDENT_MARKETPLACE_ACCESS_RULE,
   type AccessSubject,
 } from "./access";
 
@@ -19,7 +20,7 @@ const base: AccessSubject = {
   status: "ACTIVE",
 };
 
-describe("@mana/auth-sdk portal access", () => {
+describe("@manacommunityapp/auth-sdk portal access", () => {
   it("rejects unauthenticated subjects", () => {
     const decision = evaluatePortalAccess("resident", null);
     expect(decision).toMatchObject({ allowed: false, reason: "unauthenticated" });
@@ -41,9 +42,42 @@ describe("@mana/auth-sdk portal access", () => {
     expect(decision).toMatchObject({ allowed: false, reason: "community_required" });
   });
 
+  it("requires the marketplace module and route permission for resident marketplace access", () => {
+    const marketplaceUser = { ...base, permissions: ["View Marketplace"] };
+    expect(evaluatePortalAccess("resident", marketplaceUser, RESIDENT_MARKETPLACE_ACCESS_RULE)).toMatchObject({
+      allowed: true,
+      matchedBy: "permission",
+    });
+    expect(evaluatePortalAccess("resident", { ...marketplaceUser, enabledModules: undefined }, RESIDENT_MARKETPLACE_ACCESS_RULE)).toMatchObject({
+      allowed: false,
+      reason: "not_ready",
+    });
+    expect(evaluatePortalAccess("resident", { ...marketplaceUser, enabledModules: ["NOTICES"] }, RESIDENT_MARKETPLACE_ACCESS_RULE)).toMatchObject({
+      allowed: false,
+      reason: "module_disabled",
+    });
+    expect(evaluatePortalAccess("resident", { ...marketplaceUser, permissions: [] }, RESIDENT_MARKETPLACE_ACCESS_RULE)).toMatchObject({
+      allowed: false,
+      reason: "role_or_permission_required",
+    });
+    const platformAdmin: AccessSubject = { ...base, role: "SUPER_ADMIN", roles: ["SUPER_ADMIN"], communityId: null, enabledModules: undefined };
+    expect(evaluatePortalAccess("resident", platformAdmin, RESIDENT_MARKETPLACE_ACCESS_RULE)).toMatchObject({
+      allowed: true,
+      matchedBy: "super_admin",
+    });
+    expect(evaluatePortalAccess("resident", { ...platformAdmin, communityId: 10, enabledModules: ["NOTICES"] }, RESIDENT_MARKETPLACE_ACCESS_RULE)).toMatchObject({
+      allowed: false,
+      reason: "module_disabled",
+    });
+    expect(evaluatePortalAccess("resident", { ...platformAdmin, communityId: 10, enabledModules: ["MARKETPLACE"] }, RESIDENT_MARKETPLACE_ACCESS_RULE)).toMatchObject({
+      allowed: true,
+      matchedBy: "role",
+    });
+  });
+
   it("allows super admin break-glass access to every portal", () => {
     const subject: AccessSubject = { userId: "root", role: "ROLE_SUPER_ADMIN", status: "ACTIVE" };
-    for (const portal of ["resident", "community-admin", "super-admin", "vendor", "sports", "healthcare", "service-provider", "operations"] as const) {
+    for (const portal of ["resident", "super-admin", "vendor", "sports", "healthcare", "service-provider", "operations"] as const) {
       expect(evaluatePortalAccess(portal, subject)).toMatchObject({ allowed: true, matchedBy: "super_admin" });
     }
   });
@@ -65,6 +99,24 @@ describe("@mana/auth-sdk portal access", () => {
     expect(evaluatePortalAccess("community-admin", { ...admin, enabledModules: undefined })).toMatchObject({
       allowed: false,
       reason: "not_ready",
+    });
+  });
+
+  it("requires a selected community in the community-admin portal, including for platform admins", () => {
+    const platformAdmin: AccessSubject = {
+      ...base,
+      role: "SUPER_ADMIN",
+      roles: ["SUPER_ADMIN"],
+      communityId: null,
+      enabledModules: ["ADMIN_HUB"],
+    };
+    expect(evaluatePortalAccess("community-admin", platformAdmin)).toMatchObject({
+      allowed: false,
+      reason: "community_required",
+    });
+    expect(evaluatePortalAccess("community-admin", { ...platformAdmin, communityId: 10 })).toMatchObject({
+      allowed: true,
+      matchedBy: "role",
     });
   });
 

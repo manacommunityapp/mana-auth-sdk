@@ -1,10 +1,10 @@
-# @mana/auth-sdk
+# @manacommunityapp/auth-sdk
 
 Shared portal workspace access checks plus role/permission helpers for Mana
-portals. Framework-agnostic core, with an optional React binding.
+portals. Framework-agnostic access checks and RSA-OAEP password encryption, with an optional React binding.
 
 ```ts
-import { evaluatePortalAccess, canAccessPortal } from "@mana/auth-sdk";
+import { evaluatePortalAccess, canAccessPortal } from "@manacommunityapp/auth-sdk";
 
 const decision = evaluatePortalAccess("vendor", user);
 if (!decision.allowed) {
@@ -15,7 +15,7 @@ if (!decision.allowed) {
 ```
 
 ```tsx
-import { PortalAccessProvider } from "@mana/auth-sdk/react";
+import { PortalAccessProvider } from "@manacommunityapp/auth-sdk/react";
 
 <PortalAccessProvider portal="community-admin" subject={user} fallback={<Spinner />}>
   <CommunityAdminApp />
