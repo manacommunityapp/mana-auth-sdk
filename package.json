@@ -1,5 +1,5 @@
 {
-  "name": "@mana/auth-sdk",
+  "name": "@manacommunityapp/auth-sdk",
   "version": "0.1.0",
   "private": false,
   "description": "Workspace access, role and permission helpers for Mana portals.",
@@ -15,12 +15,23 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@mana/types": "^0.1.0"
+    "@manacommunityapp/types": "^0.1.0"
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0"
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.1",
+    "@types/react": "^19.2.14",
+    "typescript": "~6.0.2",
+    "react": "^19.2.5",
+    "react-dom": "^19.2.5"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/manacommunityapp/mana-auth-sdk.git"
   }
 }
