@@ -7,7 +7,7 @@ const workspaces: Array<[PortalId, string, string[]]> = [
   ['community-admin', 'COMMUNITY_ADMIN', ['ADMIN_HUB']],
   ['vendor', 'VENDOR', []],
   ['sports', 'SPORTS_ADMIN', ['SPORTS']],
-  ['healthcare', 'DOCTOR', ['HEALTH']],
+  ['healthcare', 'ADMIN', ['HEALTH']],
   ['service-provider', 'SERVICE_PROVIDER', ['SERVICE_PLATFORM']],
   ['operations', 'GUARD', ['VISITORS']],
   ['super-admin', 'SUPER_ADMIN', []],
