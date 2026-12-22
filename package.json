@@ -1,6 +1,6 @@
 {
   "name": "@manacommunityapp/auth-sdk",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": false,
   "description": "Workspace access, role and permission helpers for Mana portals.",
   "type": "module",

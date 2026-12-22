@@ -155,18 +155,34 @@ describe("@manacommunityapp/auth-sdk portal access", () => {
     });
   });
 
-  it("allows doctors into healthcare only when the HEALTH module is enabled", () => {
-    const doctor: AccessSubject = {
+  it("matches healthcare office access to backend roles, community and module", () => {
+    const officeAdmin: AccessSubject = {
       ...base,
-      role: "DOCTOR",
-      roles: ["DOCTOR"],
+      role: "ADMIN",
+      roles: ["ADMIN"],
       enabledModules: ["HEALTH"],
     };
-    expect(evaluatePortalAccess("healthcare", doctor)).toMatchObject({ allowed: true, matchedBy: "role" });
-    expect(evaluatePortalAccess("healthcare", { ...doctor, enabledModules: ["SPORTS"] })).toMatchObject({
+    expect(evaluatePortalAccess("healthcare", officeAdmin)).toMatchObject({ allowed: true, matchedBy: "role" });
+    expect(evaluatePortalAccess("healthcare", { ...officeAdmin, communityId: null })).toMatchObject({
+      allowed: false,
+      reason: "community_required",
+    });
+    expect(evaluatePortalAccess("healthcare", { ...officeAdmin, enabledModules: ["SPORTS"] })).toMatchObject({
       allowed: false,
       reason: "module_disabled",
     });
+    for (const role of ["DOCTOR", "HOSPITAL_ADMIN", "HEALTHCARE_ADMIN"]) {
+      expect(evaluatePortalAccess("healthcare", { ...officeAdmin, role, roles: [role] })).toMatchObject({
+        allowed: false,
+        reason: "role_or_permission_required",
+      });
+    }
+    expect(evaluatePortalAccess("healthcare", {
+      ...officeAdmin,
+      role: "USER",
+      roles: ["USER"],
+      permissions: ["View Healthcare Admin", "Manage Healthcare"],
+    })).toMatchObject({ allowed: false, reason: "role_or_permission_required" });
   });
 
   it("allows security staff into operations", () => {
