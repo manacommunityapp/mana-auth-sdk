@@ -49,3 +49,46 @@ describe.each(workspaces)('%s workspace access boundary', (portal, role, enabled
     });
   }
 });
+
+/** What the backend grants these roles by default (PermissionConstants), limited to permissions that look like portal access. */
+const everydayPermissions = [
+  'View Vendor Management', 'View Visitors', 'Create Visitor Pass',
+  'View Service Catalog', 'View Service Providers', 'Create Service Request', 'View Service Requests', 'View Work Orders',
+  'View Marketplace', 'View User Dashboard',
+];
+const everyModule = ['VISITORS', 'GUARDS', 'SAFETY', 'PARKING', 'HOME_SERVICES', 'SERVICE_PLATFORM'];
+
+function decide(portal: PortalId, role: string, permissions: string[]) {
+  return evaluatePortalAccess(portal, {
+    userId: 17, communityId: 7, status: 'ACTIVE', role, roles: [role], permissions, enabledModules: everyModule,
+  });
+}
+
+describe('workspaces residents must not enter with their default permissions', () => {
+  it.each(['vendor', 'operations', 'service-provider'] as const)('%s', (portal) => {
+    for (const role of ['MEMBER', 'USER', 'RESIDENT', 'OWNER', 'TENANT', 'CASHIER']) {
+      expect(decide(portal, role, everydayPermissions), role)
+        .toMatchObject({ allowed: false, reason: 'role_or_permission_required' });
+    }
+  });
+
+  it('keeps sellers and vendor managers in the vendor workspace', () => {
+    expect(decide('vendor', 'VENDOR', everydayPermissions).allowed).toBe(true);
+    expect(decide('vendor', 'VENDOR_MANAGEMENT_ADMIN', ['Manage Vendors'])).toMatchObject({ matchedBy: 'permission' });
+    expect(decide('vendor', 'STAFF', everydayPermissions).allowed).toBe(false);
+  });
+
+  it('keeps guards, desk staff and gate managers in the operations workspace', () => {
+    for (const role of ['GUARD', 'SECURITY', 'SECURITY_GUARD', 'SECURITY_STAFF', 'STAFF']) {
+      expect(decide('operations', role, []).allowed, role).toBe(true);
+    }
+    expect(decide('operations', 'VISITORS_ADMIN', ['Manage Gate'])).toMatchObject({ matchedBy: 'permission' });
+  });
+
+  it('keeps providers and workers in the service-provider workspace, and anyone granted "Manage Worker"', () => {
+    for (const role of ['SERVICE_PROVIDER', 'WORKER', 'TECHNICIAN', 'VENDOR']) {
+      expect(decide('service-provider', role, []).allowed, role).toBe(true);
+    }
+    expect(decide('service-provider', 'USER', ['Manage Worker'])).toMatchObject({ matchedBy: 'permission' });
+  });
+});
