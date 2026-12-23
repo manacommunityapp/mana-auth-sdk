@@ -2,6 +2,7 @@ import {
   ADMIN_ROLES,
   MANAGE_COMMUNITIES,
   MANAGE_ROLES,
+  MANAGE_VENDORS,
   MANAGE_WORKER,
   PORTALS,
   ROLE_SPORTS_ADMIN,
@@ -32,14 +33,9 @@ import {
   VIEW_PARKING,
   MANAGE_PARKING,
   VIEW_SAFETY,
-  VIEW_SERVICE_PROVIDERS,
-  VIEW_SERVICE_REQUESTS,
   VIEW_SPORTS_MAIN,
   VIEW_SPORTS_MENU,
   VIEW_TEAMS_DASHBOARD,
-  VIEW_VENDOR_MANAGEMENT,
-  VIEW_VISITORS,
-  VIEW_WORK_ORDERS,
   MANAGE_GATE,
   parseRoles,
   type PortalId,
@@ -147,10 +143,11 @@ export const PORTAL_ACCESS_RULES: Record<PortalId, PortalAccessRule> = {
   },
   vendor: {
     portal: "vendor",
-    description: "Vendors, merchants and seller accounts.",
+    description: "Vendors, merchants and seller accounts, and the staff who manage them.",
     anyRoles: [ROLE_VENDOR, ROLE_VENDOR_ADMIN, ROLE_SPORTS_VENDOR],
+    // Not "View Vendor Management": residents hold it by default.
     anyPermissions: [
-      VIEW_VENDOR_MANAGEMENT,
+      MANAGE_VENDORS,
       VIEW_COMMERCE_PRODUCTS,
       VIEW_COMMERCE_ORDERS,
       VIEW_COMMERCE_INVENTORY,
@@ -182,20 +179,16 @@ export const PORTAL_ACCESS_RULES: Record<PortalId, PortalAccessRule> = {
     portal: "service-provider",
     description: "Local service businesses, technicians and workers.",
     anyRoles: [ROLE_SERVICE_PROVIDER, ROLE_WORKER, ROLE_TECHNICIAN, ROLE_VENDOR, ROLE_VENDOR_ADMIN],
-    anyPermissions: [
-      MANAGE_WORKER,
-      VIEW_SERVICE_PROVIDERS,
-      VIEW_SERVICE_REQUESTS,
-      VIEW_WORK_ORDERS,
-    ],
+    // Not the service catalogue, request or work-order view permissions: residents hold them by default.
+    anyPermissions: [MANAGE_WORKER],
     anyModules: ["HOME_SERVICES", "SERVICE_PLATFORM"],
   },
   operations: {
     portal: "operations",
     description: "Security, reception and field staff.",
     anyRoles: SECURITY_DESK_ROLES,
+    // Not "View Visitors": residents hold it by default.
     anyPermissions: [
-      VIEW_VISITORS,
       MANAGE_GATE,
       VIEW_SAFETY,
       VIEW_GUARDS,
