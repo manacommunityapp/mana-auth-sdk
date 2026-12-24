@@ -10,6 +10,8 @@ const workspaces: Array<[PortalId, string, string[]]> = [
   ['healthcare', 'ADMIN', ['HEALTH']],
   ['service-provider', 'SERVICE_PROVIDER', ['SERVICE_PLATFORM']],
   ['operations', 'GUARD', ['VISITORS']],
+  ['workforce', 'HR_EMPLOYEE', []],
+  ['education', 'TEACHER', ['EDUCATION']],
   ['super-admin', 'SUPER_ADMIN', []],
 ];
 
@@ -90,5 +92,16 @@ describe('workspaces residents must not enter with their default permissions', (
       expect(decide('service-provider', role, []).allowed, role).toBe(true);
     }
     expect(decide('service-provider', 'USER', ['Manage Worker'])).toMatchObject({ matchedBy: 'permission' });
+  });
+
+  it('allows HR, staff, and business accounts in workforce without requiring a society context', () => {
+    for (const role of ['HR_EMPLOYEE', 'HR_ADMIN', 'HR_MANAGER', 'STAFF', 'ACCOUNTANT', 'VENDOR']) {
+      expect(evaluatePortalAccess('workforce', {
+        userId: 17, status: 'ACTIVE', role, roles: [role], permissions: [],
+      }).allowed, role).toBe(true);
+    }
+    expect(evaluatePortalAccess('workforce', {
+      userId: 17, status: 'ACTIVE', role: 'MEMBER', roles: ['MEMBER'], permissions: everydayPermissions,
+    })).toMatchObject({ allowed: false, reason: 'role_or_permission_required' });
   });
 });
