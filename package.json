@@ -1,6 +1,6 @@
 {
   "name": "@manacommunityapp/auth-sdk",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": false,
   "description": "Workspace access, role and permission helpers for Mana portals.",
   "type": "module",
@@ -15,7 +15,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@manacommunityapp/types": "^0.1.0"
+    "@manacommunityapp/types": "^0.1.2"
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0"
