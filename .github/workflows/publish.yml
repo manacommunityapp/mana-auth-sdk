@@ -33,3 +33,9 @@ jobs:
         run: npm publish --registry=https://npm.pkg.github.com
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Record published package integrity
+        run: |
+          mana_package=$(node -p 'const p = require("./package.json"); p.name + "@" + p.version')
+          npm view "$mana_package" dist --json --registry=https://npm.pkg.github.com
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
