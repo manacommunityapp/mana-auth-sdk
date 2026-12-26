@@ -4,6 +4,7 @@ export {
   RESIDENT_MARKETPLACE_ACCESS_RULE,
   evaluatePortalAccess,
   canAccessPortal,
+  canManageHealthcare,
   assertPortalAccess,
   PortalAccessDeniedError,
   hasPermission,

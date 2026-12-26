@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   assertPortalAccess,
   canAccessPortal,
+  canManageHealthcare,
   evaluatePortalAccess,
   hasAnyPermission,
   hasPermission,
@@ -177,12 +178,26 @@ describe("@manacommunityapp/auth-sdk portal access", () => {
         reason: "role_or_permission_required",
       });
     }
-    expect(evaluatePortalAccess("healthcare", {
-      ...officeAdmin,
-      role: "USER",
-      roles: ["USER"],
-      permissions: ["View Healthcare Admin", "Manage Healthcare"],
-    })).toMatchObject({ allowed: false, reason: "role_or_permission_required" });
+  });
+
+  it("opens healthcare to a role given a healthcare permission, and tells viewing from managing", () => {
+    const desk: AccessSubject = { ...base, role: "CLINIC_DESK", roles: ["CLINIC_DESK"], enabledModules: ["HEALTH"] };
+    const viewer = { ...desk, permissions: ["View Healthcare Admin"] };
+    const manager = { ...desk, permissions: ["Manage Healthcare"] };
+    for (const subject of [viewer, manager]) {
+      expect(evaluatePortalAccess("healthcare", subject)).toMatchObject({ allowed: true, matchedBy: "permission" });
+      expect(evaluatePortalAccess("healthcare", { ...subject, enabledModules: [] })).toMatchObject({ allowed: false, reason: "module_disabled" });
+      expect(evaluatePortalAccess("healthcare", { ...subject, communityId: null })).toMatchObject({ allowed: false, reason: "community_required" });
+    }
+    expect(evaluatePortalAccess("healthcare", { ...desk, permissions: ["View Visitors"] })).toMatchObject({ allowed: false, reason: "role_or_permission_required" });
+    expect([viewer, manager, { ...desk, role: "SOCIETY_ADMIN", roles: ["SOCIETY_ADMIN"], permissions: [] }].map(canManageHealthcare)).toEqual([false, true, true]);
+  });
+
+  it("opens workforce to a role given an HR permission", () => {
+    for (const permission of ["View HRM", "Manage HRM"]) {
+      expect(evaluatePortalAccess("workforce", { ...base, role: "PAYROLL_DESK", roles: ["PAYROLL_DESK"], permissions: [permission] }))
+        .toMatchObject({ allowed: true, matchedBy: "permission" });
+    }
   });
 
   it("allows security staff into operations", () => {

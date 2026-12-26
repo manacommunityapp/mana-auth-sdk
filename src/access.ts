@@ -1,6 +1,8 @@
 import {
   ADMIN_ROLES,
   MANAGE_COMMUNITIES,
+  MANAGE_HEALTHCARE,
+  MANAGE_HRM,
   MANAGE_ROLES,
   MANAGE_VENDORS,
   MANAGE_WORKER,
@@ -36,6 +38,8 @@ import {
   VIEW_COMMERCE_SETTLEMENTS,
   VIEW_EVENT_REGISTRATIONS,
   VIEW_GUARDS,
+  VIEW_HEALTHCARE_ADMIN,
+  VIEW_HRM,
   VIEW_LIVE_AUCTION,
   VIEW_PARKING,
   MANAGE_PARKING,
@@ -123,6 +127,8 @@ const COMMUNITY_ADMIN_ROLES = [
   ROLE_MANAGER,
 ];
 
+const HEALTHCARE_OFFICE_ROLES = [...ADMIN_ROLES, ROLE_SOCIETY_ADMIN];
+
 /**
  * Workspace access rules for every portal. Rule shape is evaluated in
  * `evaluatePortalAccess`; roles/permissions/modules are all evaluated against
@@ -178,9 +184,10 @@ export const PORTAL_ACCESS_RULES: Record<PortalId, PortalAccessRule> = {
   },
   healthcare: {
     portal: "healthcare",
-    description: "Community healthcare office staff authorized by the backend.",
+    description: "Community administrators, and staff given a healthcare permission.",
     requireCommunity: true,
-    anyRoles: [...ADMIN_ROLES, ROLE_SOCIETY_ADMIN],
+    anyRoles: HEALTHCARE_OFFICE_ROLES,
+    anyPermissions: [VIEW_HEALTHCARE_ADMIN, MANAGE_HEALTHCARE],
     anyModules: ["HEALTH"],
   },
   "service-provider": {
@@ -209,7 +216,7 @@ export const PORTAL_ACCESS_RULES: Record<PortalId, PortalAccessRule> = {
     portal: "workforce",
     description: "Employees, managers, HR admins, business owners and workforce operators.",
     anyRoles: WORKFORCE_ROLES,
-    anyPermissions: [VIEW_ADMIN, VIEW_ADMIN_DASHBOARD, MANAGE_WORKER],
+    anyPermissions: [VIEW_ADMIN, VIEW_ADMIN_DASHBOARD, MANAGE_WORKER, VIEW_HRM, MANAGE_HRM],
   },
   education: {
     portal: "education",
@@ -327,6 +334,12 @@ export class PortalAccessDeniedError extends Error {
 export function assertPortalAccess(portal: PortalId, subject: AccessSubject | null | undefined): void {
   const decision = evaluatePortalAccess(portal, subject);
   if (!decision.allowed) throw new PortalAccessDeniedError(decision);
+}
+
+/** Whether this person may change healthcare records, not only see them. The server applies the same rule. */
+export function canManageHealthcare(subject: AccessSubject): boolean {
+  return parseRoles(subject.role, subject.roles).some((role) => HEALTHCARE_OFFICE_ROLES.includes(role))
+    || hasPermission(subject.permissions, MANAGE_HEALTHCARE);
 }
 
 export function hasPermission(permissions: readonly string[] | null | undefined, permission: string): boolean {
