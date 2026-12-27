@@ -286,7 +286,13 @@ export function evaluatePortalAccess(
     const enabled = new Set(subject.enabledModules.map((m) => String(m).trim().toUpperCase()));
     const hasModule = rule.anyModules.some((m) => enabled.has(m.toUpperCase()));
     if (!hasModule) {
-      return deny(portal, "module_disabled", `The ${PORTALS[portal].name} workspace is not enabled for this organisation.`);
+      const target =
+        rule === PORTAL_ACCESS_RULES[portal]
+          ? `The ${PORTALS[portal].name} workspace`
+          : rule.anyModules.length === 1
+            ? `The ${rule.anyModules[0].toLowerCase().replace(/_/g, " ")} feature`
+            : `This ${PORTALS[portal].name} feature`;
+      return deny(portal, "module_disabled", `${target} is not enabled for this organisation.`);
     }
   }
 
