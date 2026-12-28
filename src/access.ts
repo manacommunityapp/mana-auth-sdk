@@ -44,8 +44,8 @@ import {
   VIEW_PARKING,
   MANAGE_PARKING,
   VIEW_SAFETY,
-  VIEW_SPORTS_MAIN,
   VIEW_SPORTS_MENU,
+  CREATE_EDIT_SPORTS_MAIN,
   VIEW_TEAMS_DASHBOARD,
   MANAGE_GATE,
   WORKFORCE_ROLES,
@@ -173,9 +173,9 @@ export const PORTAL_ACCESS_RULES: Record<PortalId, PortalAccessRule> = {
     portal: "sports",
     description: "Sports administrators, academies, trainers and sports vendors.",
     anyRoles: [ROLE_SPORTS_ADMIN, ROLE_SPORTS_VENDOR],
+    // Not "View Sports Main"/"View Sports Menu": residents hold them by default.
     anyPermissions: [
-      VIEW_SPORTS_MAIN,
-      VIEW_SPORTS_MENU,
+      CREATE_EDIT_SPORTS_MAIN,
       VIEW_EVENT_REGISTRATIONS,
       VIEW_LIVE_AUCTION,
       VIEW_TEAMS_DASHBOARD,

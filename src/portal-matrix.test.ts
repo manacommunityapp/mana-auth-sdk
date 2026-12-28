@@ -56,9 +56,10 @@ describe.each(workspaces)('%s workspace access boundary', (portal, role, enabled
 const everydayPermissions = [
   'View Vendor Management', 'View Visitors', 'Create Visitor Pass',
   'View Service Catalog', 'View Service Providers', 'Create Service Request', 'View Service Requests', 'View Work Orders',
+  'View Sports Main', 'View Sports Menu',
   'View Marketplace', 'View User Dashboard',
 ];
-const everyModule = ['VISITORS', 'GUARDS', 'SAFETY', 'PARKING', 'HOME_SERVICES', 'SERVICE_PLATFORM'];
+const everyModule = ['SPORTS', 'VISITORS', 'GUARDS', 'SAFETY', 'PARKING', 'HOME_SERVICES', 'SERVICE_PLATFORM'];
 
 function decide(portal: PortalId, role: string, permissions: string[]) {
   return evaluatePortalAccess(portal, {
@@ -67,11 +68,16 @@ function decide(portal: PortalId, role: string, permissions: string[]) {
 }
 
 describe('workspaces residents must not enter with their default permissions', () => {
-  it.each(['vendor', 'operations', 'service-provider'] as const)('%s', (portal) => {
+  it.each(['vendor', 'sports', 'operations', 'service-provider'] as const)('%s', (portal) => {
     for (const role of ['MEMBER', 'USER', 'RESIDENT', 'OWNER', 'TENANT', 'CASHIER']) {
       expect(decide(portal, role, everydayPermissions), role)
         .toMatchObject({ allowed: false, reason: 'role_or_permission_required' });
     }
+  });
+
+  it('allows sports admins and creators into the sports workspace', () => {
+    expect(decide('sports', 'SPORTS_ADMIN', everydayPermissions).allowed).toBe(true);
+    expect(decide('sports', 'MEMBER', ['Create/Edit Sports Main'])).toMatchObject({ matchedBy: 'permission' });
   });
 
   it('keeps sellers and vendor managers in the vendor workspace', () => {
