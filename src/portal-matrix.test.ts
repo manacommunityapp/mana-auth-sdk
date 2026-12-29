@@ -56,7 +56,8 @@ describe.each(workspaces)('%s workspace access boundary', (portal, role, enabled
 const everydayPermissions = [
   'View Vendor Management', 'View Visitors', 'Create Visitor Pass',
   'View Service Catalog', 'View Service Providers', 'Create Service Request', 'View Service Requests', 'View Work Orders',
-  'View Sports Main', 'View Sports Menu',
+  'View Sports Main', 'View Sports Menu', 'View Event Registrations', 'View Live Auction', 'View Teams Dashboard',
+  'View Auction Configuration', 'View Auction Results', 'View Player Pool',
   'View Marketplace', 'View User Dashboard',
 ];
 const everyModule = ['SPORTS', 'VISITORS', 'GUARDS', 'SAFETY', 'PARKING', 'HOME_SERVICES', 'SERVICE_PLATFORM'];
